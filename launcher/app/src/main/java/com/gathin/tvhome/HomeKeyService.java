@@ -210,6 +210,8 @@ public class HomeKeyService extends AccessibilityService {
         boolean watchFront = !frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty();
         stockHome.clear();
         stockHomePackage = config.stockHomeRedirect;
+        stockHomePassthrough = config.stockHomePassthrough;
+        passthroughUntil = 0;
         if (!config.stockHomeRedirect.isEmpty()) {
             // Coocaa OS declares its home under HOME.CC / HOME.CC_MAIN and never under CATEGORY_HOME, so a
             // CATEGORY_HOME-only lookup comes back empty and the whole redirect silently does nothing (#1351).
@@ -360,12 +362,32 @@ public class HomeKeyService extends AccessibilityService {
         }
         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
         CharSequence cls = event.getClassName();
+        // stock_home_passthrough: this stock-launcher window means its home screen was asked for (voice search
+        // results on Google TV), so the home screen that follows is not the firmware reviving it.
+        if (passthroughWindow(stockHomePassthrough, stockHomePackage, event.getPackageName(), cls)) {
+            passthroughUntil = SystemClock.elapsedRealtime() + PASSTHROUGH_MS;
+            handler.removeCallbacks(recheckRedirect);
+            return;
+        }
         if (!stockHome.isEmpty() && cls != null && stockHome.contains(cls.toString())) {
+            if (stillArmed(SystemClock.elapsedRealtime(), passthroughUntil)) return;
             redirectFromStockHome();
         } else if (!isOwnHome(event.getPackageName(), cls) && !isStockHomePanel(event.getPackageName(), cls)) {
             // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
             otherWindowSinceRedirect = true;
         }
+    }
+
+    /** stock_home_passthrough: how long after such a window the stock home is left in front. */
+    static final long PASSTHROUGH_MS = 3000L;
+    private String stockHomePassthrough = "";
+    private long passthroughUntil;
+
+    /** stock_home_passthrough: a window of the stock launcher whose class name carries the configured text. Off
+     *  (empty text, or no stock_home_redirect) matches nothing. */
+    static boolean passthroughWindow(String text, String stockPackage, CharSequence pkg, CharSequence cls) {
+        return !text.isEmpty() && !stockPackage.isEmpty() && pkg != null && cls != null
+                && stockPackage.contentEquals(pkg) && cls.toString().contains(text);
     }
 
     /** A view or dialog of the stock launcher, not one of its activities: its home screen is still what is in front. */

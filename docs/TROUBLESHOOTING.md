@@ -1072,7 +1072,11 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   out: it switches the Assistant off. What works: leave launcherx enabled (it is then Home, see the entry
   above) and open this launcher from its app row, where voice search works normally because the results
   screen comes up over it; or search inside YouTube with its on-screen mic. The Projectivy community found
-  the same (voice results "need the launcher X search results page").
+  the same (voice results "need the launcher X search results page"). With launcherx left on and
+  `stock_home_redirect` sending its home back here, the results list is sent back too, since it is drawn in
+  that same home activity; `stock_home_passthrough` set to `gateway` (`themes/README.md`) lets it stay
+  (TCL 55C7L, G08, Google TV 14, `UTT2.250416.001 AU02`): a title that opens its own page already worked,
+  a search with several matches did not until the key was set.
 - **Every mic press answers "Sorry, not available in this profile yet"** once launcherx is disabled, seen on a
   TCL 75Q7CXB (G08, Google TV 14, `UTT2.250416.001 AU02`) with this launcher as Home. The Assistant opens and
   hears the press, then gives up before listening: logcat has `katniss_interactor_KatnissVoiceInteractionUtilsImpl:

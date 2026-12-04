@@ -99,4 +99,30 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.redirectAgain(false, true, 2));
         assertFalse(HomeKeyService.redirectAgain(false, false, 0));
     }
+
+    private static final String STOCK = "com.google.android.apps.tv.launcherx";
+    private static final String GATEWAY = "com.google.apps.tiktok.nav.gateway.GatewayActivity";
+
+    @Test public void theStockLaunchersGatewayIsAPassthroughWindow() {
+        assertTrue(HomeKeyService.passthroughWindow("gateway", STOCK, STOCK, GATEWAY));
+    }
+
+    @Test public void itsHomeScreenAndOtherAppsAreNot() {
+        assertFalse(HomeKeyService.passthroughWindow("gateway", STOCK, STOCK, STOCK + ".home.HomeActivity"));
+        assertFalse(HomeKeyService.passthroughWindow("gateway", STOCK, "com.example.gateway", GATEWAY));
+        assertFalse(HomeKeyService.passthroughWindow("gateway", STOCK, null, GATEWAY));
+        assertFalse(HomeKeyService.passthroughWindow("gateway", STOCK, STOCK, null));
+    }
+
+    @Test public void passthroughIsOffUnlessBothKeysAreSet() {
+        assertFalse(HomeKeyService.passthroughWindow("", STOCK, STOCK, GATEWAY));
+        assertFalse(HomeKeyService.passthroughWindow("gateway", "", STOCK, GATEWAY));
+    }
+
+    @Test public void theStockHomeIsLeftAloneOnlyForTheWindowAfterIt() {
+        long until = 10_000 + HomeKeyService.PASSTHROUGH_MS;
+        assertTrue(HomeKeyService.stillArmed(10_100, until));
+        assertFalse(HomeKeyService.stillArmed(until, until));
+        assertFalse(HomeKeyService.stillArmed(10_100, 0));
+    }
 }
