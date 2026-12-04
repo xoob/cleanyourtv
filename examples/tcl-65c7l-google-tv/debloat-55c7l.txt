@@ -1,0 +1,94 @@
+# TCL 55" C7L Google TV (55C7L), 2026, Germany (device G08, model "Smart TV Pro", MediaTek tcl9618)
+# Android 14 (Google TV), firmware UTT2.250416.001 AU02, product G08_4K_GB.
+# A second unit of this folder's set: same device, product and firmware build as the 65" in debloat.txt,
+# whose list was the starting point. Differences here: Chromecast, the USB media player and the
+# gallery are off as well, TCL Home (com.tcl.dashboard) and T-Solo are disabled, the soundbar
+# updater is left on, and the preloaded partner apps are HBO Max, Movistar Plus+ and atresplayer, on a TV
+# set up in Germany, where the Australian unit had Stan.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-65c7l-google-tv/debloat-55c7l.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-65c7l-google-tv/debloat-55c7l.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ADB: Developer options > USB debugging was enough; port 5555 answered over Wi-Fi after accepting the
+# "Allow USB debugging?" prompt, which the TV shows again after each reboot. When you are done, switch USB
+# debugging off again and revoke the authorisations; `tools/adb-closed.py <tv ip>` reports the port closed.
+# Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI app: com.tcl.tv.
+# Launcher: installed with launcherx left ENABLED, so launcherx is not in this list. The owner wanted voice
+# search from the mic button, and Google TV draws those results inside launcherx (docs/TROUBLESHOOTING.md,
+# "Voice search for a song or video"): with launcherx disabled a content search answered that the
+# Assistant could not process the request. Install as examples/tcl-q7c-google-tv's "Working alternative":
+#   TV_HOST=<tv ip> STOCK_LAUNCHER=none HOME_KEY_SERVICE=1 launcher/build-and-install.sh
+# with "key_filter": false and "stock_home_redirect": "com.google.android.apps.tv.launcherx" in the theme.
+# Android still resolves launcherx as Home and HomeKeyService sends its home screen to this launcher.
+# The saved Wi-Fi network belonged to setupwraith here too (dumpsys wifi: cname=...setupwraith), as
+# debloat.txt's header says for the 65": forget it and join it again in Settings before applying, after which
+# it belonged to com.android.tv.settings and setupwraith could go.
+# Kept on purpose: Google Assistant (com.google.android.katniss and com.google.android.tv.remote.service,
+# which carries the mic button). Apps only mode is no substitute for the launcher here: the owner
+# found the mic button's voice search did not work in it.
+# Left alone: com.tpa.kb, com.tvos, tv.mopa.ginga, com.tcl.eva, com.tcl.hearaid, com.tcl.autopair,
+# com.tcl.suspension (Input panel), com.tcl.gamebar, com.tcl.miracast, AirPlay (com.tcl.airplay2,
+# com.mediatek.AirplayAPK, com.mediatek.airplaydaemon) and com.tcl.UpdatePeripheral.
+#
+# Applied 2026-12-04 on a real unit in batches, Home checked after each (HOME key, then mFocusedApp).
+# Rebooted twice with the stock home and twice more with the launcher: every package below stayed
+# disabled, including the commented ones this unit has off, Wi-Fi came back on its own, and after the
+# launcher was installed the focused app at boot was com.gathin.tvhome/.MainActivity with HomeKeyService
+# bound (AUTO_START allow). Nothing is re-enabled at boot on this firmware.
+# Pressed on the real remote by the owner, in the redirect setup: Home returns to the launcher, the Input
+# button's panel opens and HDMI switches to a console and back, held Volume Up ramps, and the mic button
+# opens a title's own page ("Game of Thrones"). A search with several matches lists its results in
+# launcherx's home activity, which the redirect sends straight back to the launcher; that part needs a
+# launcher change proposed separately and is not something this list can fix. On that results list Home
+# stays put (no key filtering); Back returns to the launcher.
+# Not checked by hand: AirPlay, HDMI ports other than the console's. The list has been lived with for one
+# evening, not for days.
+
+# TCL tracking and analytics
+com.tcl.ttvs                           # Samba TV ACR viewing tracking, TCL "BI" analytics, Alexa core, T-Cast
+com.tcl.logkit                         # log capture and upload
+com.tcl.usercenter                     # TCL account sign-in nags
+
+# TCL content, ads and promos
+com.tcl.channelplus                    # TCL Channel FAST channels
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows
+com.tcl.interactive                    # TCL TIAS background service
+com.tcl.messagebox                     # TCL push messages and promos
+com.tcl.waterfall.overseas             # TCL movie/show recommendation browser
+com.tcl.dashboard                      # TCL Home panel, IoT dashboard and promo messages
+
+# Retail demo
+com.tcl.exhibit
+com.tcl.esticker
+
+# Preloaded apps and services
+com.tcl.ocean.instructions             # e-manual
+com.tcl.repairguide
+com.tcl.smartalexa                     # Alexa
+com.tcl.guard                          # TCL "cleaner" / app manager
+com.tcl.t_solo                         # T-Solo "listen alone" screen
+com.tcl.magiconnectfree                # TCL T-Cast phone app (needs com.tcl.ttvs anyway)
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+com.google.android.partnersetup        # partner attribution
+com.google.android.feedback
+com.android.tv.feedbackconsent
+com.google.android.play.games
+
+# Partner apps preloaded on this unit, not installed by the owner (the Australian unit had Stan here)
+com.wbd.stream                         # HBO Max
+com.movistarplus.androidtv             # Movistar Plus+
+com.antena3.atresplayer.tv             # atresplayer
+
+# Goes with the launcher. Forget and re-join Wi-Fi first (see the header); tools/disable.sh skips setupwraith
+# while it still owns the network. Switch the screensaver before dreamx:
+#   tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.ClockDream'
+com.google.android.tungsten.setupwraith
+com.google.android.apps.tv.dreamx      # Google's ambient screensaver (promos)
+
+# This set has these off; uncomment the ones you don't use
+# com.google.android.apps.mediashell   # Chromecast
+# com.tcl.ui_mediaCenter               # USB media player
+# com.tcl.gallery                      # USB photo gallery + TCL screensaver (Google's screensaver was the active one)
+# com.google.android.youtube.tvmusic   # YouTube Music
